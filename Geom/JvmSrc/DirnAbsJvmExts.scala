@@ -66,7 +66,7 @@ implicit class DirAbsJvmExts (thisPath: DirPathAbs)
 
  def writesCss(files: CssRulesFile*): FileWrittenResults[IOExc, CssWritten] =
  { val res1: Seq[Either[IOExc, CssWritten]] = files.map(writeCss(_))
-   FileWrittenResults.fromSeq(thisPath, res1)
+   FileWrittenResults.fromIter(thisPath, res1)
  }
 
   /** Writes the POM file given in the second parameter to this full path and filename given by the first parameter. Returns a successful message on success. */

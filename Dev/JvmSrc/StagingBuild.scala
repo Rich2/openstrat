@@ -12,17 +12,17 @@ trait StagingBuild
     val docFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWritten]] = stageDocDir(path)
     deb(docFiles.reportStr)
 
-    val eGameHtmlFiles = path.mkSubExist("earthgames").mapResults{ egDir =>
+    val eGameHtmlFiles = path.mkSubExist("earthgames").mapWriteResults{ egDir =>
       AppPage.eGameApps.map(page => egDir.writeHtml(page))
     }
     deb(eGameHtmlFiles.reportStr)
 
-    val otherHtmlFiles = path.mkSubExist("otherapps").mapResults { otherDir =>
+    val otherHtmlFiles = path.mkSubExist("otherapps").mapWriteResults { otherDir =>
       AppPage.otherApps.map(page => otherDir.writeHtml(page))
     }
     deb(otherHtmlFiles.reportStr)
 
-    val egridHtmlFiles = path.mkSubExist("egrids").mapResults { egridsDir =>
+    val egridHtmlFiles = path.mkSubExist("egrids").mapWriteResults { egridsDir =>
       AppPage.eGrids.map(page => egridsDir.writeHtml(page))
     }
     deb(egridHtmlFiles.reportStr)
@@ -30,7 +30,7 @@ trait StagingBuild
 
   def stageDocDir(path: DirPathAbs): Either[IOExc, FileWrittenResults[IOExc, HtmlWritten]] =
   { val docPath: DirPathAbs = path / "Documentation"
-    docPath.mkExist.mapResults { res =>
+    docPath.mkExist.mapWriteResults { res =>
       RArr(AppsPage, UtilPage, GeomPage, LessonsPage, TilingPage, EarthPage, EGridPage, DevPage, NewDevsPage, TomcatPage,
         PostgresPage, ScalaOSPage, Victoria2Page).map(file => docPath.writeHtml(file))
     }

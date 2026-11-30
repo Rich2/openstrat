@@ -29,11 +29,11 @@ object FileWritten
 
 //  given namedTypeEv: ShowType[FileWritten] = new ShowFileWrittenGen[FileWritten]
 
-  given resultsBuilderEv[E <: IOException, A <: FileWritten](using ctE: ClassTag[E], ctA: ClassTag[A]): ResultsBuilder[E, A, FileWrittenResults[E, A]] =
+  /*given resultsBuilderEv[E <: IOException, A <: FileWritten](using ctE: ClassTag[E], ctA: ClassTag[A]): ResultsBuilder[E, A, FileWrittenResults[E, A]] =
     new ResultsBuilder[E, A, FileWrittenResults[E, A]]
     { override def fromArrays(arrayE: Array[E], arrayA: Array[A], arrayR: Array[FileWrittenResults[E, A]]): FileWrittenResults[E, A] =
       FileWrittenResults.fromArrays(arrayE, arrayA, arrayR)
-    }
+    }*/
 
   /** Report of successful file write. */
   case class FileWrittenGen(val arrayUnsafe: Array[String]) extends FileWritten  
@@ -56,7 +56,8 @@ trait FileWrittenResults[+E <: IOException, +A <: FileWritten] extends Results[E
 
 object FileWrittenResults
 { 
-  //def apply[+E <: IOException, +A <: FileWritten](dirStr: String)
+  def apply[E <: IOException, A <: FileWritten](dirPath: DirPathAbs, eithers: Either[E, A]*)(using ClassTag[E], ClassTag[A]): FileWrittenResults[E, A] =
+    fromIter(dirPath, eithers)
 
   def errs[E <: IOException, A <: FileWritten](dirPath: DirPathAbs, errs: E*)(using ctE: ClassTag[E], ctA: ClassTag[A]): FileWrittenResults[E, A] =
     new FileWrittenResultsGen[E, A](errs.toArray, Array(), Array(), Some(dirPath.arrayUnsafe))
@@ -71,8 +72,19 @@ object FileWrittenResults
   /** Constructs [[FileWrittenResults]] from 3 [[Array]]s. */
   def fromArrays[E <: IOException, A <: FileWritten](failsArr: Array[E], succsArr: Array[A], subsArr: Array[FileWrittenResults[E, A]]):
   FileWrittenResults[E, A] = FileWrittenResultsGen(failsArr, succsArr, subsArr, None)
+
+  def fromSequ[E <: IOException, A <: FileWritten](dirPath: DirPathAbs, input: Sequ[Either[E, A]])(using ClassTag[E], ClassTag[A]): FileWrittenResults[E, A] ={
+    val eBuff = new ArrayBuffer[E]()
+    val aBuff = new ArrayBuffer[A]()
+    input.foreach {
+      case Left(err) => eBuff.append(err)
+      case Right(rep) => aBuff.append(rep)
+    }
+    new FileWrittenResultsGen[E, A](eBuff.toArray, aBuff.toArray, Array(), Some(dirPath.arrayUnsafe))
+  }
   
-  def fromSeq[E <: IOException, A <: FileWritten](dirPath: DirPathAbs, input: Seq[Either[E, A]])(using ClassTag[E], ClassTag[A]): FileWrittenResults[E, A] =
+  def fromIter[E <: IOException, A <: FileWritten](dirPath: DirPathAbs, input: Iterable[Either[E, A]])(using ClassTag[E], ClassTag[A]):
+    FileWrittenResults[E, A] =
   { val eBuff = new ArrayBuffer[E]()
     val aBuff = new ArrayBuffer[A]()
     input.foreach {
@@ -115,7 +127,7 @@ object FileWrittenResults
   }
 }
 
-abstract class FileWrittenResultsBuilder[E <: IOException, A <: FileWritten, R <: FileWrittenResults[E, A]](using classTagE: ClassTag[E],
+/*abstract class FileWrittenResultsBuilder[E <: IOException, A <: FileWritten, R <: FileWrittenResults[E, A]](using classTagE: ClassTag[E],
   classTagA: ClassTag[A], classTagR: ClassTag[R]) extends ResultsBuilder[E, A, R]
 { /** Constructs the given [[Results]] class from an [[Array]] of errors and an [[Array]] of successes. */
   def fromStrArrays(dirStr: String, arrayE: Array[E], arrayA: Array[A], arrayR: Array[R]): R
@@ -127,7 +139,7 @@ abstract class FileWrittenResultsBuilder[E <: IOException, A <: FileWritten, R <
     seq.foreach(_.fold(eBuff.append(_), aBuff.append(_)))
     fromStrArrays(dirStr, eBuff.toArray, aBuff.toArray, Array[R]())
   }
-}
+}*/
 
 /** Report of successful text file write. */
 class TextFileWritten(val arrayUnsafe: Array[String]) extends FileWritten
