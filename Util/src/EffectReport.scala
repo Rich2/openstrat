@@ -21,6 +21,3 @@ trait ShowEffectReport[A <: EffectReport] extends ShowSimple[A]
 trait ReportSucc extends EffectReport
 
 trait ReportFail extends EffectReport
-
-/** Report of successful side effect. */
-//trait ReportIO extends EffectReport

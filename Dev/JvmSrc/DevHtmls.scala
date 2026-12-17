@@ -21,11 +21,11 @@ trait DevHtmls
     }
   }
 
-  def writeFastFull(path: DirPathAbs, outerModuleName: String, name: String): FileWrittenResults[IOExc, HtmlWritten] =
+  def writeFastFull(path: DirPathAbs, outerModuleName: String, name: String): FileWrittenResults[IOExc, HtmlWriteSucc] =
   { val fastPage: HtmlPage = makeFile(path, outerModuleName, true, name)
     val path2: DirPathAbs = path / "Dev/target/DevPages"
     //val path2: DirPathAbs = path.mkSubExist("Dev/target/DevPages")
-    val fl1: Either[IOExc, HtmlWritten] = path.writeHtml(s"$name${toolStr}Fast.html", fastPage)
+    val fl1: Either[IOExc, HtmlWriteSucc] = path.writeHtml(s"$name${toolStr}Fast.html", fastPage)
     val fullPage = makeFile(path, outerModuleName, false, name)
     val fl2 = path.writeHtml(s"$name${toolStr}Full,html", fullPage)
     FileWrittenResults(path2, fl1, fl2)

@@ -55,7 +55,7 @@ package object utiljvm
   def settFromFileElse[A: Unshow](settingStr: String, fileName: String, elseValue: A): A = settFromFile[A](settingStr, fileName).getOrElse(elseValue)
 
   /** Writes the String given in the second parameter to the full path and filename given by the first name. Returns a successful message on success. */
-  def pathStrWriteStr(pathName: String, content: String): IOExcEither[FileWritten] =
+  def pathStrWriteStr(pathName: String, content: String): IOExcEither[FileWriteReport] =
   { var oErr: Option[IOExc] = None
     var opw: Option[FileWriter] = None
     try
@@ -65,22 +65,22 @@ package object utiljvm
 
     catch { case e: IOExc => oErr = Some(e) }
     finally { opw.foreach(_.close()) }
-    oErr.fld(Right(FileWritten.pathStr(pathName)), FailIO(_))
+    oErr.fld(Right(FileWriteSucc.pathStr(pathName)), FailIO(_))
   }
   
   //def RsonWriteFile(pathName: String, content: String): IOExcEither[RsonFileWritten] = pathStrWriteStr(pathName, content).map(fw => RsonFileWritten(pathName))
 
   /** Copies file from the full path-name of the first parameter to the full path-name of the second parameter. */
-  def copyFilebyStrs(fromStr:  String, toStr: String): IOExcEither[FileWritten] =
+  def copyFilebyStrs(fromStr:  String, toStr: String): IOExcEither[FileWriteReport] =
   { import java.nio.file.*
     var oErr: Option[IOExc] = None
     try{ Files.copy(Paths.get(fromStr), Paths.get(toStr), StandardCopyOption.REPLACE_EXISTING) }
     catch { case e: IOExc => oErr = Some(e) }
-    oErr.fld(Right(FileWritten.pathStr(toStr)), FailIO(_))
+    oErr.fld(Right(FileWriteSucc.pathStr(toStr)), FailIO(_))
   }  
 
   /** Write a [[String]] to a file in the subdirectory of the home directory. */
-  def homeWrite(dir: String, fileName: String, str: String): IOExcEither[FileWritten] =
+  def homeWrite(dir: String, fileName: String, str: String): IOExcEither[FileWriteReport] =
   { val h: String = System.getProperty("user.home")
     pathStrWriteStr(h / dir / fileName, str)
   }

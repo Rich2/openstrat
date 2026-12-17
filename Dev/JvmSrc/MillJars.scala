@@ -23,32 +23,32 @@ trait MillStageJars
   val pomMods2: RArr[OsModulePomVerless] = pomMods1 +% AppsPommer
 
   def apply(stagingPath: DirPathAbs): Unit =
-  { val res: ErrBiAcc[Throwable, FileWritten] = projPathFind.mapAcc { projPath =>  action(projPath, stagingPath) }
+  { val res: ErrBiAcc[Throwable, FileWriteReport] = projPathFind.mapAcc { projPath =>  action(projPath, stagingPath) }
     deb(res.errsSummary)
   }
 
-  def action(projPath: DirPathAbs, stageDirStr: DirPathAbs): ErrBiAcc[IOException, FileWritten]
+  def action(projPath: DirPathAbs, stageDirStr: DirPathAbs): ErrBiAcc[IOException, FileWriteReport]
 
   /** Copies a Mill built main jar from an "out" directory subdirectory to the given staging folder. */
-  def millMainCopy(projPath: DirPathAbs, stageDir: DirPathAbs, moduleDir: DirPathRel, fileStemStr: String): IOExcEither[JarWritten] =
+  def millMainCopy(projPath: DirPathAbs, stageDir: DirPathAbs, moduleDir: DirPathRel, fileStemStr: String): IOExcEither[JarWriteSucc] =
     millJarCopy(projPath, stageDir, moduleDir, fileStemStr, "jar.dest", "")
 
   /** Copies a Mill built Javadoc jar from an "out" directory subdirectory to the given staging folder. */
-  def millJavadocCopy(projPath: DirPathAbs, stageDir: DirPathAbs, moduleDir: DirPathRel, fileStemStr: String): IOExcEither[JarWritten] =
+  def millJavadocCopy(projPath: DirPathAbs, stageDir: DirPathAbs, moduleDir: DirPathRel, fileStemStr: String): IOExcEither[JarWriteSucc] =
     millJarCopy(projPath, stageDir, moduleDir, fileStemStr, "docJar.dest", "-javadoc")
 
   /** Copies a Mill built sources jar from an "out" directory subdirectory to the given staging folder. */
-  def millSrcJarCopy(projPath: DirPathAbs, stageDir: DirPathAbs, moduleDir: DirPathRel, fileStemStr: String): IOExcEither[JarWritten] =
+  def millSrcJarCopy(projPath: DirPathAbs, stageDir: DirPathAbs, moduleDir: DirPathRel, fileStemStr: String): IOExcEither[JarWriteSucc] =
     millJarCopy(projPath, stageDir, moduleDir, fileStemStr, "sourceJar.dest", "-sources")
 
   /** Copies a Mill built jar from an "out" directory subdirectory to the given staging directory. */
   def millJarCopy(projPath: DirPathAbs, stageDir: DirPathAbs, moduleDir: DirPathRel, fileStemStr: String, millEndDirStr: String, jarTypeStr: String):
-    IOExcEither[JarWritten] =
+    IOExcEither[JarWriteSucc] =
     jarFileCopy(projPath / "out" / moduleDir / millEndDirStr :-/ "out", stageDir :-/ (fileStemStr + "-" + version.str + jarTypeStr))
 
   /** Copies prebuilt main, Javadoc and sources jars to the libShared staging folder. */
-  def jars3Copy(projPath: DirPathAbs, stageDirPath: DirPathAbs, moduleDir: DirPathRel, destStr: String): ErrBiAcc[IOException, JarWritten] =
-    ErrBiAcc[IOException, JarWritten](
+  def jars3Copy(projPath: DirPathAbs, stageDirPath: DirPathAbs, moduleDir: DirPathRel, destStr: String): ErrBiAcc[IOException, JarWriteSucc] =
+    ErrBiAcc[IOException, JarWriteSucc](
       millMainCopy(projPath,stageDirPath, moduleDir, destStr),
       millJavadocCopy(projPath, stageDirPath, moduleDir, destStr),
       millSrcJarCopy(projPath, stageDirPath, moduleDir, destStr))
@@ -59,11 +59,11 @@ object MillJars extends MillStageJars
 {
   def main(args: Array[String]): Unit = stagingPathDo { stagingPath => apply(stagingPath) }
 
-  override def action(projPath: DirPathAbs, stagingRootDir: DirPathAbs): ErrBiAcc[IOException, FileWritten] =
+  override def action(projPath: DirPathAbs, stagingRootDir: DirPathAbs): ErrBiAcc[IOException, FileWriteReport] =
   { /** Destination for single folder for JARs. */
     val sharedPath: DirPathAbs = stagingRootDir / "libShared"
 
-    val res1: ErrBiAcc[IOException, FileWritten] = sharedPath.mkExist.mapAcc{ res1 =>
+    val res1: ErrBiAcc[IOException, FileWriteReport] = sharedPath.mkExist.mapAcc{ res1 =>
       pomMods2.mapErrBiAcc{ pm => millMainCopy(projPath, sharedPath, pm.moduleDir, pm.artifactStr)  }
     }    
     res1
@@ -75,18 +75,18 @@ object MillAllJars extends MillStageJars
 {
   def main(args: Array[String]): Unit = stagingPathDo { stagingPath => apply(stagingPath) }
 
-  override def action(projPath: DirPathAbs, stagingRootDir: DirPathAbs): ErrBiAcc[IOException, FileWritten] =
+  override def action(projPath: DirPathAbs, stagingRootDir: DirPathAbs): ErrBiAcc[IOException, FileWriteReport] =
   { /** Destination for single folder for JARs. */
     val sharedPath: DirPathAbs = stagingRootDir / "libShared"
 
     val pomWriter = OsPomsWriter(version, scalaVersion)
-    val res1: ErrBiAcc[IOException, FileWritten] =
+    val res1: ErrBiAcc[IOException, FileWriteReport] =
       sharedPath.mkExist.mapAcc { res1 =>  pomMods2.flatMapErrBiAcc { pm => jars3Copy(projPath, sharedPath, pm.moduleDir, pm.artifactStr) +%
         pomWriter.stagePom(sharedPath, pm.version(version, scalaVersion)) }
       }
 
     val repositaryPath: DirPathAbs = stagingRootDir / "richstrat"
-    val res2: ErrBiAcc[IOException, FileWritten] = repositaryPath.mkExist.mapAcc{ r1 =>
+    val res2: ErrBiAcc[IOException, FileWriteReport] = repositaryPath.mkExist.mapAcc{ r1 =>
       pomMods1.flatMapErrBiAcc { pm =>
         val modulePath: DirPathAbs = repositaryPath / pm.artifactStr
         modulePath.mkExist

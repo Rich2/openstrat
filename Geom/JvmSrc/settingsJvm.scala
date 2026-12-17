@@ -33,10 +33,10 @@ def openstratPath: ExcEither[DirPathAbs] = findDevSetting[DirPathAbs]("projPath"
 def stagingPathFind: ExcEither[DirPathAbs] = findDevSetting[DirPathAbs]("stagingPath")
 
 /** Copies file from the full path-name of the first parameter to the full path-name of the second parameter. */
-def copyFile(fromPath: FilePathAbs, toPath: FilePathBase): IOExcEither[FileWritten] = utiljvm.copyFilebyStrs(fromPath.asStr, toPath.asStr)
+def copyFile(fromPath: FilePathAbs, toPath: FilePathBase): IOExcEither[FileWriteReport] = utiljvm.copyFilebyStrs(fromPath.asStr, toPath.asStr)
 
 /** Copies file from the full path-name of the first parameter to the dir of the second parameter. */
-def copyFileTo(fromPath: FilePathAbs, toPath: DirPath): IOExcEither[FileWritten] = utiljvm.copyFilebyStrs(fromPath.asStr, toPath.asStr / fromPath.fileNameStr)
+def copyFileTo(fromPath: FilePathAbs, toPath: DirPath): IOExcEither[FileWriteReport] = utiljvm.copyFilebyStrs(fromPath.asStr, toPath.asStr / fromPath.fileNameStr)
 
 /** File copy that adds the ".js" [[String]] to the file source and file destination. */
 def jsFileCopy(fromStem: FileStemPathAbs, toStem: FileStemPathAbs): IOExcEither[JsWritten] =
@@ -103,7 +103,7 @@ def mkDirExist(path: String): IOExcEither[DirExists] =
 }
 
 /** File copy that adds the ".js" [[String]] to the file source and file destination. */
-def jarFileCopy(fromStem: FileStemPathAbs, toStem: FileStemPathAbs): IOExcEither[JarWritten] =
+def jarFileCopy(fromStem: FileStemPathAbs, toStem: FileStemPathAbs): IOExcEither[JarWriteSucc] =
 { val filePath: FilePathAbs = toStem ++ ".jar"
-  copyFile(fromStem ++ ".jar", filePath).map(_ => new JarWritten(filePath.arrayUnsafe))
+  copyFile(fromStem ++ ".jar", filePath).map(_ => new JarWriteSucc(filePath.arrayUnsafe))
 }

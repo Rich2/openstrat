@@ -2,7 +2,7 @@
 package ostrat; package pweb
 import java.io.IOException, annotation.unchecked.uncheckedVariance, collection.mutable.ArrayBuffer
 
-trait JsOrMapWritten extends FileWritten
+trait JsOrMapWritten extends FileWriteReport
 
 /** Report of successful JavaScript file write. */
 class JsWritten(val arrayUnsafe: Array[String]) extends JsOrMapWritten

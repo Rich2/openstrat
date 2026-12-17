@@ -13,7 +13,7 @@ object MillStageServlets
         val classesStage: DirPathAbs = stagingPath / "ServletClasses"
         classesStage.mkExist
         projPathDo{ projPath =>
-          val res1: ErrBiAcc[Exception, FileWritten] = MillJars.action(projPath, stagingPath)
+          val res1: ErrBiAcc[Exception, FileWriteReport] = MillJars.action(projPath, stagingPath)
           deb(res1.summaryLine)
           val classesPath = projPath / "out/DevLet/compile.dest/classes/ostrat/pDev"
           copyFileTo(classesPath :/ "GeomUser.class", classesStage)

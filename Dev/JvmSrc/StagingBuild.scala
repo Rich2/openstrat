@@ -9,26 +9,26 @@ trait StagingBuild
   { deb(path.writeHtml(IndexPage).reportStr)
     val cssFiles = path.writesCss(CssMain, OnlyCss)
     deb(cssFiles.reportStr)
-    val docFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWritten]] = stageDocDir(path)
+    val docFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = stageDocDir(path)
     deb(docFiles.reportStr)
 
-    val eGameHtmlFiles = path.mkSubExist("earthgames").mapWriteResults{ egDir =>
+    val eGameHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExist("earthgames").mapWriteResults { egDir =>
       AppPage.eGameApps.map(page => egDir.writeHtml(page))
     }
     deb(eGameHtmlFiles.reportStr)
 
-    val otherHtmlFiles = path.mkSubExist("otherapps").mapWriteResults { otherDir =>
+    val otherHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExist("otherapps").mapWriteResults { otherDir =>
       AppPage.otherApps.map(page => otherDir.writeHtml(page))
     }
     deb(otherHtmlFiles.reportStr)
 
-    val egridHtmlFiles = path.mkSubExist("egrids").mapWriteResults { egridsDir =>
+    val egridHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExist("egrids").mapWriteResults { egridsDir =>
       AppPage.eGrids.map(page => egridsDir.writeHtml(page))
     }
     deb(egridHtmlFiles.reportStr)
   }
 
-  def stageDocDir(path: DirPathAbs): Either[IOExc, FileWrittenResults[IOExc, HtmlWritten]] =
+  def stageDocDir(path: DirPathAbs): Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] =
   { val docPath: DirPathAbs = path / "Documentation"
     docPath.mkExist.mapWriteResults { res =>
       RArr(AppsPage, UtilPage, GeomPage, LessonsPage, TilingPage, EarthPage, EGridPage, DevPage, NewDevsPage, TomcatPage,

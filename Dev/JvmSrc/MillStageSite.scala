@@ -16,7 +16,7 @@ object MillStageSite extends StagingBuild
 
   def useStaging(stagePath: DirPathAbs): Unit = projPathDo{ projPath =>
     val egPath: DirPathAbs = stagePath / "earthgames"
-    val eGameJsFiles: Either[IOExc, FileWrittenResults[IOException, FileWritten]] =
+    val eGameJsFiles: Either[IOExc, FileWrittenResults[IOException, FileWriteReport]] =
       egPath.mkExist.map{ res =>
       val res1 = AppPage.eGameApps.map{ ga =>
         val source: DirPathAbs = projPath.outDir / "AppJs" / ga.jsMainStem / "fullLinkJS.dest"
