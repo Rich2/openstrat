@@ -23,7 +23,7 @@ object TomcatPage extends DevPageBase
   
   val cset: String = "cset"  
   val tcMajorVer: String = "11.0"
-  val tcMinorVer: String = "29"
+  val tcMinorVer: String = "30"
   def tcVer1: String = tcMajorVer + "." + tcMinorVer
   val javaMajorVer: String = "25"
   val domain1: String = "mysite.com"
@@ -133,7 +133,8 @@ object TomcatPage extends DevPageBase
   BashLine(tomcatDirPrompt, "ls"),
   CodeOutputLine.listenStrText(tomVerInput){ version => s"apache-tomcat-$version  apache-tomcat-$version.tar.gz  Base  tom11" },
   "When you want to uprade the patch version, just install as above deleting the soft link before creating a new one.",
-   BashLine(tomcatDirPrompt, "ln tom11"),  
+   BashLine("rm tom11"), 
+   BashLine(tomcatDirPrompt, SpanInedit.listenStrText(tomVerInput){ ver => s"ln -s apache-tomcat-$ver tom11" }),  
   )
 
   val s8: LiHtml = LiHtml("""Create the logs and conf directories and copy across the server.xml and web.xml files from the installation directory structure to
@@ -141,8 +142,7 @@ object TomcatPage extends DevPageBase
   |instructions, then this is redundant.""".stripMargin,
   BashLine(tomcatDirPrompt, "mkdir Base/logs; mkdir Base/lib; mkdir Base/temp; mkdir Base/conf"),
   BashLine(tomcatDirPrompt, "cp tom11/conf/server.xml tom11/conf/web.xml tom11/conf/catalina.properties Base/conf"),
-  """Create a home page for your server. Again not necessary if base and home are set to the same directory, as Tomcat comes with web pages and example
-  |apps.""".stripMargin,
+  "Create a home page for your server. Again not necessary if base and home are set to the same directory, as Tomcat comes with web pages and example apps.",
   BashLine(tomcatDirPrompt, "mkdir -p Base/webapps/ROOT"),
   BashLine(tomcatDirPrompt, "nano Base/webapps/ROOT/index.html"),
   "Copy the code below into the editor.",

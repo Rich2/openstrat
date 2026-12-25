@@ -1,11 +1,8 @@
 /* Copyright 2018-26 Richard Oliver. Licensed under Apache Licence version 2.0. */
 package ostrat; package pDoc
-import pweb.*
-import WebExts.*
-import ostrat.pweb
-import osweb.*
-import wcode.*
+import pweb.*, WebExts.*, osweb.*, wcode.*
 
+/** HTML page documentation for PostgreSQL. */
 object PostgresPage extends DevPageBase
 { override def titleStr: String = "Postgresql for absolute beginners"
   override def fileStemStr: String = "postgres"

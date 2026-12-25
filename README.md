@@ -39,8 +39,8 @@
 <br>Jdk 17+, 25+ for the modules using JavaFx.
 <br>Scala.Js: 1.23.0.
 <br>Scala Native set to 0.5.13.
-<br>Sbt: 2.1.2.
-<br>Mill set to 1.4.1, with Mill's JDK set to 25.
+<br>Sbt: 2.1.4.
+<br>Mill set to 1.4.2, with Mill's JDK set to 25.
 <br>JavaFx 27</p>
 </body>
 </html>

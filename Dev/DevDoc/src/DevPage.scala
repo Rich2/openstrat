@@ -37,8 +37,8 @@ object DevPage extends DevPageBase
     "Scala.Js: 1.23.0",
     "Scala Native: 0.5.13",
     "JavaFx: 27",
-    "Sbt: 2.1.2",
-    "Mill: 1.4.1 with Mill's JDK set to 25."))
+    "Sbt: 2.1.4",
+    "Mill: 1.4.2 with Mill's JDK set to 25."))
 
   def sbtCommands1: UlSection = UlSection(RArr("Run", CodeInline("sbt"), "in bash from project's root folder. From within the sbt console run:"),
     LiHtml("~DevFx/reStart".htmlSbt, "To launch a ScalaFx window. The most useful command for development."),

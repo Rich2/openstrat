@@ -15,5 +15,6 @@ implicit class EitherDirPathAbsExts[E](thisEither: Either[E, DirPathAbs])
 implicit class IOEitherDirPathAbsExts(thisEither: Either[IOExc, DirPathAbs])
 {
   /** A [[Right]] takes a function to a [[Sequ]] of [[Either]]s. */
-  def WriteResults[B <: FileWriteReport](f: DirPathAbs => Sequ[IOExcEither[B]])(using ClassTag[B]): IOExcEither[FileWrittenResults[IOExc, B]] =  ???// thisEither.map(dir => FileWrittenResults.fromSequ(dir, f(dir)))
+  def WriteResults[B <: FileWriteReport](f: DirPathAbs => Sequ[IOExcEither[B]])(using ClassTag[B]): IOExcEither[FileWrittenResults[IOExc, B]] =
+    thisEither.map(dir => FileWrittenResults.fromSequ(dir, f(dir)))
 }
