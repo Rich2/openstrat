@@ -139,6 +139,7 @@ object FileWrittenResults
   class FileWrittenResultsGen[+E <: IOException, +A <: FileWriteReport](val failsArray: Array[E] @uncheckedVariance, val succsArray: Array[A] @uncheckedVariance,
     val subsArr: Array[FileWrittenResults[E, A] @uncheckedVariance], val optArray: Option[Array[String]]) extends FileWrittenResults[E, A]
   { override def subs: RArr[FileWrittenResults[E, A]] = new RArr(subsArr)
+    override def reportTypeStr: String = "FileWriteResults"
   }
 }
 

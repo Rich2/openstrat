@@ -3,7 +3,7 @@ package ostrat
 import annotation.*, unchecked.uncheckedVariance, collection.mutable.ArrayBuffer, reflect.ClassTag
 
 /** This should replace [[ErrbiAcc]] */
-trait Results[+E, +A <: EffectReport]
+trait Results[+E, +A <: EffectReport] extends EffectReport
 { /** Backing [[Array]] for fails. */  
   def failsArray: Array[E] @uncheckedVariance
 
@@ -37,6 +37,9 @@ object Results
   case class ResultsGen[+E, +A <: EffectReport](failsArray: Array[E] @uncheckedVariance, succsArray: Array[A] @uncheckedVariance,
     subsArr: Array[Results[E, A]] @uncheckedVariance) extends Results[E, A]
   { override def subs: RArr[Results[E, A]] = new RArr(subsArr)
+
+    /** The type off effect completed. */
+    override def reportTypeStr: String = "General Results"
   }
 }
 

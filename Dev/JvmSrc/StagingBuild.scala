@@ -9,34 +9,45 @@ trait StagingBuild
   { deb(path.writeHtml(IndexPage).reportStr)
     val cssFiles = path.writesCss(CssMain, OnlyCss)
     deb(cssFiles.reportStr)
-    val docFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = stageDocDir(path)
+    val docFiles: EffectReport = stageDocDir(path)
     deb(docFiles.reportStr)
 
-    val eGameHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExist("earthgames").mapWriteResults { egDir =>
+    val eGameHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExistOld("earthgames").mapWriteResults { egDir =>
       AppPage.eGameApps.map(page => egDir.writeHtml(page))
     }
     deb(eGameHtmlFiles.reportStr)
 
-    val otherHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExist("otherapps").mapWriteResults { otherDir =>
+    val otherHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExistOld("otherapps").mapWriteResults { otherDir =>
       AppPage.otherApps.map(page => otherDir.writeHtml(page))
     }
     deb(otherHtmlFiles.reportStr)
 
-    val egridHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExist("egrids").mapWriteResults { egridsDir =>
+    val egridHtmlFiles: Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] = path.mkSubExistOld("egrids").mapWriteResults { egridsDir =>
       AppPage.eGrids.map(page => egridsDir.writeHtml(page))
     }
     deb(egridHtmlFiles.reportStr)
   }
 
-  def stageDocDir(path: DirPathAbs): Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] =
+  def stageDocDirOld(path: DirPathAbs): Either[IOExc, FileWrittenResults[IOExc, HtmlWriteSucc]] =
   { val docPath: DirPathAbs = path / "Documentation"
-    docPath.mkExist.mapWriteResults { res =>
+    docPath.mkExistOld.mapWriteResults { res =>
       RArr(AppsPage, UtilPage, GeomPage, LessonsPage, TilingPage, EarthPage, EGridPage, DevPage, NewDevsPage, TomcatPage,
         PostgresPage, ScalaOSPage, Victoria2Page).map(file => docPath.writeHtml(file))
     }
   }
 
-  def stageDocumentationJs(projPath: DirPathAbs, docPath: DirPathAbs) = docPath.mkExist.map{ res =>
+  def stageDocDir(path: DirPathAbs): EffectReport ={
+    val docPath: DirPathAbs = path / "Documentation"
+    val res1: DirExistsReport = docPath.mkExist
+    res1.results { dir =>
+      val res2: RArr[Either[IOExc, HtmlWriteSucc]] =
+        RArr(AppsPage, UtilPage, GeomPage, LessonsPage, TilingPage, EarthPage, EGridPage, DevPage, NewDevsPage, TomcatPage, PostgresPage, ScalaOSPage,
+        Victoria2Page).map(file => docPath.writeHtml(file))
+    FileWrittenResults.fromSequ(path, res2)
+    }
+  }
+
+  def stageDocumentationJs(projPath: DirPathAbs, docPath: DirPathAbs) = docPath.mkExistOld.map{ res =>
     FileWrittenResults.combine(docPath,
       jsWithMapFileRenameCopy(projPath / "out/TomcatPageJs" / "fullLinkJS.dest", docPath, "tomcat"),
       jsWithMapFileRenameCopy(projPath / "out/NewDevsPageJs" / "fullLinkJS.dest", docPath, "newdevs"),

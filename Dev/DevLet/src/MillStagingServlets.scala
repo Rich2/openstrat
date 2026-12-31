@@ -11,7 +11,7 @@ object MillStageServlets
       stagingPath.doIfDirExists { _ =>
         deb("Staging Folder exists.")        
         val classesStage: DirPathAbs = stagingPath / "ServletClasses"
-        classesStage.mkExist
+        classesStage.mkExistOld
         projPathDo{ projPath =>
           val res1: ErrBiAcc[Exception, FileWriteReport] = MillJars.action(projPath, stagingPath)
           deb(res1.summaryLine)

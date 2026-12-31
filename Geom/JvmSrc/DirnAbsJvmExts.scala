@@ -89,8 +89,14 @@ implicit class DirAbsJvmExts (thisPath: DirPathAbs)
   }
 
   /** Try to make this directory exist. */
-  def mkExist: IOExcEither[DirExists] = mkDirExist(thisPath.asStr)
+  def mkExistOld: IOExcEither[DirExists] = mkDirExistOld(thisPath.asStr)
+
+  /** Try to make this directory exist. */
+  def mkExist: DirExistsReport = mkDirExist(thisPath.asStr) 
 
   /** Try to make subdirectory exist. */
-  def mkSubExist(tailStr: String): IOExcEither[DirPathAbs] = mkDirExist(thisPath.asStr / tailStr).map(_ => thisPath / tailStr)
+  def mkSubExistOld(tailStr: String): IOExcEither[DirPathAbs] = mkDirExistOld(thisPath.asStr / tailStr).map(_ => thisPath / tailStr)
+
+  /** Try to make subdirectory exist.*/
+  def mkSubExist(tailStr: String): DirExistsReport = mkDirExist(thisPath.asStr / tailStr)//.map(_ => thisPath / tailStr)
 }

@@ -17,13 +17,13 @@ trait ServletUtil
   {
     dirPath.doIfDirExists{path =>
       val topPath = dirPath / name
-      topPath.mkExist
+      topPath.mkExistOld
       val wiPath = topPath / "WEB-INF"
-      wiPath.mkExist
+      wiPath.mkExistOld
       val classesPath = wiPath / "classes"
-      classesPath.mkExist
+      classesPath.mkExistOld
       val libPath = wiPath / "lib"
-      libPath.mkExist
+      libPath.mkExistOld
     }
     deb("directory path =" -- dirPath.asStr)
   }

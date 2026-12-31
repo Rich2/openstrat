@@ -7,14 +7,14 @@ object MillDocsStage extends StagingBuild
   def main(args: Array[String]): Unit =
   { deb("Starting MillTomDocstage")
 
-    val stagePathBi: ExcEither[DirExists] = stagingPathFind.flatMap(_.mkExist)
-    val ossDirBi: ExcEither[DirPathAbs] = stagePathBi.flatMap(_.mkSubExist("OpenstratSite"))
+    val stagePathBi: ExcEither[DirExists] = stagingPathFind.flatMap(_.mkExistOld)
+    val ossDirBi: ExcEither[DirPathAbs] = stagePathBi.flatMap(_.mkSubExistOld("OpenstratSite"))
     ossDirBi.foreach{ path =>
       val cssFiles = path.writesCss(CssMain, OnlyCss)
       deb(cssFiles.reportStr)    
     }
-    ossDirBi.foreach{dir => stageDocDir(dir) }
-    val docBi: ExcEither[DirPathAbs] = ossDirBi.flatMap(_.mkSubExist("Documentation"))
+    ossDirBi.foreach{dir => stageDocDirOld(dir) }
+    val docBi: ExcEither[DirPathAbs] = ossDirBi.flatMap(_.mkSubExistOld("Documentation"))
     val res = Either.flatMap2(projPathFind, docBi) { (projPath, docDir) => stageDocumentationJs(projPath, docDir) }
     deb(res.reportStr)
   }

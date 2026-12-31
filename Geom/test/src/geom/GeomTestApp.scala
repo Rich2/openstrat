@@ -7,8 +7,8 @@ import utiljvm.*, pweb.*, webjvm.*
   projPathFind.fold(err => deb(err.toString)){(path: DirPathAbs) =>
     debvar(path)
     val targ = path / "target/GeomTest"
-    path.mkExist
-    targ.mkExist
+    path.mkExistOld
+    targ.mkExistOld
     val res = targ.writeHtml(TestPage1)
     deb(res.str1Line)
   }

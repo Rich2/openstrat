@@ -63,7 +63,7 @@ object MillJars extends MillStageJars
   { /** Destination for single folder for JARs. */
     val sharedPath: DirPathAbs = stagingRootDir / "libShared"
 
-    val res1: ErrBiAcc[IOException, FileWriteReport] = sharedPath.mkExist.mapAcc{ res1 =>
+    val res1: ErrBiAcc[IOException, FileWriteReport] = sharedPath.mkExistOld.mapAcc{ res1 =>
       pomMods2.mapErrBiAcc{ pm => millMainCopy(projPath, sharedPath, pm.moduleDir, pm.artifactStr)  }
     }    
     res1
@@ -81,17 +81,17 @@ object MillAllJars extends MillStageJars
 
     val pomWriter = OsPomsWriter(version, scalaVersion)
     val res1: ErrBiAcc[IOException, FileWriteReport] =
-      sharedPath.mkExist.mapAcc { res1 =>  pomMods2.flatMapErrBiAcc { pm => jars3Copy(projPath, sharedPath, pm.moduleDir, pm.artifactStr) +%
+      sharedPath.mkExistOld.mapAcc { res1 =>  pomMods2.flatMapErrBiAcc { pm => jars3Copy(projPath, sharedPath, pm.moduleDir, pm.artifactStr) +%
         pomWriter.stagePom(sharedPath, pm.version(version, scalaVersion)) }
       }
 
     val repositaryPath: DirPathAbs = stagingRootDir / "richstrat"
-    val res2: ErrBiAcc[IOException, FileWriteReport] = repositaryPath.mkExist.mapAcc{ r1 =>
+    val res2: ErrBiAcc[IOException, FileWriteReport] = repositaryPath.mkExistOld.mapAcc{ r1 =>
       pomMods1.flatMapErrBiAcc { pm =>
         val modulePath: DirPathAbs = repositaryPath / pm.artifactStr
-        modulePath.mkExist
+        modulePath.mkExistOld
         val verPath: DirPathAbs = modulePath / version.str
-        verPath.mkExist
+        verPath.mkExistOld
         debvar(verPath)
         jars3Copy(projPath, verPath, pm.moduleDir, pm.artifactStr) +% pomWriter.stagePom(verPath, pm.version(version, scalaVersion))
       }

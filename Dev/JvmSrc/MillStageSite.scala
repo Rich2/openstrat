@@ -6,8 +6,8 @@ import pweb.*, utiljvm.*, pDoc.*, java.io.IOException
 object MillStageSite extends StagingBuild
 {
   def main(args: Array[String]): Unit =
-  { val stagePathBi = stagingPathFind.flatMap(_.mkExist)
-    val ossDirBi = stagePathBi.flatMap(_.mkSubExist("OpenstratSite"))
+  { val stagePathBi = stagingPathFind.flatMap(_.mkExistOld)
+    val ossDirBi = stagePathBi.flatMap(_.mkSubExistOld("OpenstratSite"))
     ossDirBi.foreach{ ossDir =>
       stageBase(ossDir)
       useStaging(ossDir)
@@ -17,7 +17,7 @@ object MillStageSite extends StagingBuild
   def useStaging(stagePath: DirPathAbs): Unit = projPathDo{ projPath =>
     val egPath: DirPathAbs = stagePath / "earthgames"
     val eGameJsFiles: Either[IOExc, FileWrittenResults[IOException, FileWriteReport]] =
-      egPath.mkExist.map{ res =>
+      egPath.mkExistOld.map{ res =>
       val res1 = AppPage.eGameApps.map{ ga =>
         val source: DirPathAbs = projPath.outDir / "AppJs" / ga.jsMainStem / "fullLinkJS.dest"
         jsWithMapFileRenameCopy(source, egPath, ga.fileStemStr)
@@ -30,7 +30,7 @@ object MillStageSite extends StagingBuild
     val jarApp = stageDocumentationJs(projPath, docPath)
     deb(jarApp.reportStr)
     val otherPath: DirPathAbs = stagePath / "otherapps"
-    val otherBi: IOExcEither[DirExists] = otherPath.mkExist
+    val otherBi: IOExcEither[DirExists] = otherPath.mkExistOld
     val otherJsFiles = otherBi.map{ res =>
       val res2  = AppPage.otherApps.map { ga =>
         val fromDir: DirPathAbs = projPath / "out/AppJs" / ga.jsMainStem / "fullLinkJS.dest"
@@ -41,7 +41,7 @@ object MillStageSite extends StagingBuild
     deb(otherJsFiles.reportStr)
 
     val egridPath: DirPathAbs = stagePath / "egrids"
-    val eGridBi: IOExcEither[DirExists] = egridPath.mkExist
+    val eGridBi: IOExcEither[DirExists] = egridPath.mkExistOld
     val egridJsFiles: Either[IOException, FileWrittenResults[IOException, JsOrMapWritten]] = eGridBi.map { res =>
       val res2 = AppPage.eGrids.map{ ga =>
         val fromDir: DirPathAbs = projPath / "out/EGridJs" / ga.jsMainStem / "fullLinkJS.dest"

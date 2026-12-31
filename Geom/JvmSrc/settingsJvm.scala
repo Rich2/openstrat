@@ -73,7 +73,7 @@ def jsWithMapFileRenameCopy(fromPath: DirPathAbs, htmlDirPath: DirPathAbs, fileN
   val jsMapFile1: String = io.Source.fromFile(fromPath.asStr / "main.js.map").mkString
   val jsMapFile2: String = jsMapFile1.replace("""file\":\"main.js""", """file\":\"""" + fileNameStem + "js")    
   val destDir: DirPathAbs = htmlDirPath / fileNameStem
-  destDir.mkExist
+  destDir.mkExistOld
   val destPath: FilePathAbs = destDir :/ (fileNameStem + ".js")
   val res1: IOExcEither[JsWritten] = utiljvm.pathStrWriteStr(destDir.asStr / fileNameStem + ".js", jsFile2).map(_ => new JsWritten(destPath.arrayUnsafe))
   res1 match {
@@ -88,7 +88,7 @@ def jsWithMapFileRenameCopy(fromPath: DirPathAbs, htmlDirPath: DirPathAbs, fileN
 
 /** Confirm the location already exists as a directory or create the directory if the location does not exist. Fail isf the location already exists as a
  * file. */
-def mkDirExist(path: String): IOExcEither[DirExists] =
+def mkDirExistOld(path: String): IOExcEither[DirExists] =
 { val jp = new File(path)
   jp.exists match
   { case true if (jp.isDirectory) => Right(DirExisted.str(path))
@@ -98,6 +98,22 @@ def mkDirExist(path: String): IOExcEither[DirExists] =
       try { jp.mkdir }
       catch { case e: IOExc => oExc = Some(e) }
       oExc.fld(Right(DirCreated.str(path)), Left(_))
+    }
+  }
+}
+
+/** Confirm the location already exists as a directory or create the directory if the location does not exist. Fail isf the location already exists as a
+ * file. */
+def mkDirExist(path: String): DirExistsReport =
+{ val jp = new File(path)
+  jp.exists match
+  { case true if (jp.isDirectory) => DirExisted.str(path)
+    case true => DirFailed.str(path, new java.nio.file.NotDirectoryException("path"))
+    case _ =>
+    { var oExc: Option[IOExc] = None
+      try { jp.mkdir }
+      catch { case e: IOExc => oExc = Some(e) }
+      oExc.fld(DirCreated.str(path), exc => DirFailed.str(path, exc))
     }
   }
 }
