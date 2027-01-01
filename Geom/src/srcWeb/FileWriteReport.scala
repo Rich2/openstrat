@@ -34,14 +34,6 @@ object FileWriteSucc
   /** Factory apply method to construct [[FileWriteReport]] report. */
   def pathStr(dirStr: String): FileWriteReport = new FileWrittenGen(dirStr.pathArray)
 
-  //  given namedTypeEv: ShowType[FileWritten] = new ShowFileWrittenGen[FileWritten]
-
-  /*given resultsBuilderEv[E <: IOException, A <: FileWritten](using ctE: ClassTag[E], ctA: ClassTag[A]): ResultsBuilder[E, A, FileWrittenResults[E, A]] =
-    new ResultsBuilder[E, A, FileWrittenResults[E, A]]
-    { override def fromArrays(arrayE: Array[E], arrayA: Array[A], arrayR: Array[FileWrittenResults[E, A]]): FileWrittenResults[E, A] =
-      FileWrittenResults.fromArrays(arrayE, arrayA, arrayR)
-    }*/
-
   /** Report of successful file write. */
   case class FileWrittenGen(val arrayUnsafe: Array[String]) extends FileWriteReport, FileWriteSucc{
     override def fileTypeStr: String = "file"
@@ -66,7 +58,17 @@ trait FileWrittenResults[+E <: IOException, +A <: FileWriteReport] extends Resul
   { case Some(path) => path.asStr
     case None => "various locations"
   }
-  override def reportStr: String = s"$numSuccs files, $numFails fails written to $destStr."
+
+  def fileTypes: String =
+  { class TypeCount(val name: String, var count: Int)
+    val buff: RBuff[TypeCount] = RBuff()
+    succs.foreach { fp =>
+      val opt: Option[TypeCount] = buff.find(_.name == fp.fileTypeStr)
+      opt.fld(buff.grow(new TypeCount(fp.fileTypeStr, 1)), _.count += 1)
+    }
+    buff.mkStr(", ")(tc => tc.count.str -- tc.name)
+  }
+  override def reportStr: String = s"$fileTypes files, $numFails fails written to $destStr."
 }
 
 object FileWrittenResults

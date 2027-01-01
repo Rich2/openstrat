@@ -59,7 +59,7 @@ object TomcatPage extends DevPageBase
   def pUpdaters: PHtml = PHtml(updaterExplainFixed,
   LabelInputsLine(usernameLI, opSysLI, computerNameLI, ramLI, tomVerLI, javaVerLI, boundaryLI, domainLI, dirLI))
 
-  def steps: OlLarge = OlLarge(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, sCert, s13, s14, s15)
+  def steps: OlStd = OlStd(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, sCert, s13, s14, s15)
   
   val s1: LiHtml = LiHtml.listenOptHtml(opSysInput){ opt =>
     val res1: XCon = DivHtml("Upgrade packages.")

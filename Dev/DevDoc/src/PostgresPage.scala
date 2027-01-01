@@ -30,7 +30,7 @@ object PostgresPage extends DevPageBase
   
   def pUpdaters: PHtml = PHtml(updaterExplain, LabelInputsLine(uNameLI, computerNameLI, dbNameLI, opSysLI, appUNameLI))
 
-  def steps: OlLarge = OlLarge(s1, s2, s3)
+  def steps: OlStd = OlStd(s1, s2, s3)
 
   val postgresPsqlPrompt: PsqlPromptSpan = PsqlPromptSpan("postgres=#")
   def userPsqlPrompt: PsqlPromptSpan = PsqlPromptSpan.listenStrText(dbNameInp){ dbName => dbName + "=#"}

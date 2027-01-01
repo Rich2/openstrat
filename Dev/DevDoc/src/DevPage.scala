@@ -10,15 +10,15 @@ object DevPage extends DevPageBase
   override def body: BodyHtml = BodyHtml(titleStr.h1, central)
   val scalaVer: String = "3.10.1"
 
-  def central: DivHtml = DivHtml(RArr(ClassAtt("central")), cenContents)
-  def cenContents = RArr(list, p1, p2, p3, p4, sbtCommands1, sbtCommands2, sbt3D, credits)
+  def central: DivHtml = CentreBlockAtt.div(list, p1, p2, p3, p4, sbtCommands1, sbtCommands2, sbt3D, credits)
+  
   def list: OlSection = OlSection("The Dev module contains".h2,
     LiHtml("JavaFx application selection and developer settings for the different apps.", AHtml("osapp.jar", "Runnable jar")),
     LiHtml("Generates the HTML and CSS files for the website, including this file."),
     LiHtml("Creates Servlets for Tomcat / Jetty Servers.")
   )
 
-  def p1: PHtml = PHtml("It currently works on JavaFx and web page. Using canvas on both platforms. See", "../api/index.html", "Scala Docs".htmlPath, "and see",
+  def p1: PHtml = PHtml("It currently works on JavaFx and web page. Using canvas on both platforms. See", linkOut("../api/index.html", "Scala Docs", ""), "and see",
     linkOut("../apiJs/index.html", "Scala Docs for JavaScript target", "."))
 
   def p2: PHtml = PHtml("""The Strategy games was the original motivation for the project, but the geometry and graphics library have far wider applicability.

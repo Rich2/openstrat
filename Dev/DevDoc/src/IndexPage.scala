@@ -17,7 +17,7 @@ object IndexPage extends IndexPage
   def geom1: LiHtml = LiHtml("A functional Geometry and Vector Graphics library with various supporting utilities.")
   def web1: LiHtml = LiHtml("A library / framework for HTML, SVG and other XML, CSS, Javascript for page updating and HTTP.")
   
-  def menu: OlLarge = OlLarge(util, geom, tile, egrid, apps, dev)
+  def menu: OlStd = OlStd(util, geom, tile, egrid, apps, dev)
 
   def intro: PHtml = PHtml("The Code is currently organised into 6 modules.".bHtml,
     "Each module can build artifacts for Jvm and JavaFx and for the JavaScript platform and the Web.")

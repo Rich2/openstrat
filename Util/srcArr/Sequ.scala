@@ -467,13 +467,11 @@ trait Sequ[+A] extends Any, SeqLikeBacked[A @uncheckedVariance]
     tailForeach(a => acc = f(acc, a))
     acc
   }
-
-  def foldHeadTail[B](initVal: B)(f: A => B, fAcc: (B, B) => B): B =
-  { var acc = initVal
-    if (this.nonEmpty)
-    { acc = fAcc(acc, f(head))
-      tailForeach { a => acc = fAcc(acc, f(a)) }
-    }
+  
+  /** Makes a [[String]] from the separator and a function from the element to a [[String]]. */
+  def mkStr(separator: String)(f: A => String): String =
+  { var acc: String = ife(length < 1, "", f(apply(0)))
+    tailForeach{ el => acc = acc + separator + f(el) }
     acc
   }
 
